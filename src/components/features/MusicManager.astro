@@ -236,7 +236,9 @@ const managerConfigStr = JSON.stringify({
     }
 
     // 记录「用户主动播放过」：仅当存在该标记时才允许刷新后续播，首次访问始终保持静音
+    var _userPlayed = false;
     function markUserPlayed() {
+        _userPlayed = true;
         try { sessionStorage.setItem('music-user-played', '1'); } catch (e) {}
     }
 
@@ -398,6 +400,8 @@ const managerConfigStr = JSON.stringify({
     // ── Track loading ────────────────────────────────────────
     function loadTrack(index, autoPlay, restoreTime) {
         if (index < 0 || index >= state.playlist.length) return;
+        // 安全兜底：本次会话中用户从未主动播放过时，任何路径（含坏链自动跳歌）都不允许自动出声
+        if (autoPlay && !_userPlayed) autoPlay = false;
         state.currentIndex = index;
         var track = state.playlist[index];
         var ver = ++loadVersion;
@@ -591,7 +595,8 @@ const managerConfigStr = JSON.stringify({
         } else {
             nextIndex = (state.currentIndex + 1) % state.playlist.length;
         }
-        loadTrack(nextIndex, true);
+        // 仅在用户正在播放时自动续播下一首；初始加载/暂停状态下坏链只静默跳过，绝不自动出声
+        loadTrack(nextIndex, state.isPlaying);
     }
 
     audio.addEventListener('error', function () {
@@ -660,10 +665,15 @@ const managerConfigStr = JSON.stringify({
 
                 loadTrack(startIndex, false, restoreTime);
 
-                // 仅当本次会话中用户主动播放过，刷新后才续播；首次访问始终保持静音。
-                var userPlayed = false;
-                try { userPlayed = sessionStorage.getItem('music-user-played') === '1'; } catch(e) {}
-                if (userPlayed && saved && saved.wasPlaying) {
+                // 仅当本次会话中用户主动播放过、且是「刷新」当前页面时才续播；
+                // 新标签页/新导航（含浏览器恢复的会话）一律保持静音。
+                try { if (sessionStorage.getItem('music-user-played') === '1') _userPlayed = true; } catch(e) {}
+                var isReload = false;
+                try {
+                    var navEntries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+                    isReload = !!(navEntries && navEntries[0] && navEntries[0].type === 'reload');
+                } catch(e) {}
+                if (_userPlayed && isReload && saved && saved.wasPlaying) {
                     var _resumeEvs = ['pointerdown', 'keydown', 'touchstart'];
                     function _onUserResume() {
                         audio.play().then(function () {
