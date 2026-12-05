@@ -258,12 +258,12 @@ Blog/
 
 | 文件                                      | 作用                                               |
 |-----------------------------------------|--------------------------------------------------|
-| `siteConfig.ts`                         | 站点信息、主色、页面宽度、卡片样式                                |
-| `navBarConfig.ts`                       | 导航栏菜单结构与 `LinkPresets`                           |
+| `siteConfig.ts`                         | 站点信息、主色、页面总开关、页面宽度、卡片样式                          |
+| `navMenuConfig.ts`                      | 导航菜单树与由其派生的导航栏配置                                  |
 | `sidebarConfig.ts`                      | 左右侧边栏组件、排序与开关                                    |
 | `commentConfig.ts`                      | 评论系统（Twikoo / Waline / Artalk / Giscus / Disqus） |
 | `musicConfig.ts`                        | 音乐播放器、歌单、Meting API                              |
-| `footerConfig.ts` + `FooterConfig.html` | 页脚内容与版权开关                                        |
+| `footerConfig.ts` + `FooterConfig.html` | 页脚内容、版权开关与文章许可证                                  |
 | `weatherConfig.ts`                      | 天气组件（城市、显示项）                                     |
 | `relationshipConfig.ts`                 | 恋爱计时器（纪念日）                                       |
 | `accessConfig.ts`                       | 全站访问口令与受保护路由                                     |
