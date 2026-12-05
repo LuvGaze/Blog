@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
 import EncryptedContent from "@/components/features/EncryptedContent.astro";
 import PhotoCard from "@/components/pages/gallery/PhotoCard.astro";
@@ -17,7 +17,7 @@ if (!siteConfig.pages.gallery) {
 
 export async function getStaticPaths() {
   // 相册目录为空时 getCollection 会抛错，这里兜底为空数组
-  let albums = [];
+  let albums: CollectionEntry<"gallery">[] = [];
   try {
     albums = await getCollection("gallery");
   } catch {
@@ -32,11 +32,11 @@ export async function getStaticPaths() {
 }
 
 const { albumData, albumId } = Astro.props;
-const albumMeta = { ...albumData, id: albumId };
 const dateStr =
 	albumData.date instanceof Date
 		? albumData.date.toISOString().slice(0, 10)
 		: albumData.date || "";
+const albumMeta = { ...albumData, id: albumId, date: dateStr };
 const imagesFromMd = albumData.images || [];
 const photos = imagesFromMd.length > 0 ? imagesFromMd : scanAlbumPhotos(albumMeta.id);
 const cover = getAlbumCover(albumMeta, photos);
