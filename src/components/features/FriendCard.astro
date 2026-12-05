@@ -37,16 +37,7 @@ const initial = title.trim().slice(0, 1);
         src={screenshot}
         alt=""
         loading="lazy"
-        on:error={(e) => {
-          const img = e.currentTarget;
-          const card = img.closest(".friend-card") as HTMLElement | null;
-          const layer = img.closest("[data-friend-siteshot]") as HTMLElement | null;
-          if (card) {
-            card.classList.add("friend-card--no-shot");
-            card.removeAttribute("data-screenshot");
-          }
-          if (layer) layer.remove();
-        }}
+        onerror="const card = this.closest('.friend-card'); if (card) { card.classList.add('friend-card--no-shot'); card.removeAttribute('data-screenshot'); } this.closest('[data-friend-siteshot]')?.remove();"
       />
     </div>
   )}
