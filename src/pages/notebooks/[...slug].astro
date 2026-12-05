@@ -1,15 +1,26 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection, render, type CollectionEntry } from "astro:content";
 import * as path from "node:path";
 import Comment from "@/components/comment/index.astro";
 import Markdown from "@/components/common/Markdown.astro";
 import type { ImageMetadata } from "astro";
+
+type NotebookEntry = CollectionEntry<"notebooks">;
+
+type NotebookProps = {
+	entry: NotebookEntry;
+	entries: NotebookEntry[];
+	sortedEntries: NotebookEntry[];
+	item: NotebookEntry;
+	isNotebookIndex: boolean;
+};
 import { Icon } from "astro-icon/components";
 import { marked } from "marked";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { compareOrderThenDate } from "@/utils/content-sort";
+import { siteConfig } from "@/config";
 
 const notebookImageFiles = import.meta.glob<ImageMetadata>(
 	"../content/notebooks/**/*.{jpg,jpeg,png,webp,avif,gif,svg}",
@@ -17,8 +28,10 @@ const notebookImageFiles = import.meta.glob<ImageMetadata>(
 );
 
 export async function getStaticPaths() {
+	// 笔记本页面关闭时不生成详情页
+	if (!siteConfig.pages.notebooks) return [];
 	const allEntries = await getCollection("notebooks");
-	const paths = [];
+	const paths: Array<{ params: { slug: string }; props: NotebookProps }> = [];
 
 	for (const entry of allEntries) {
 		const normalizedId = entry.id.replace(/\\/g, "/");
@@ -48,6 +61,7 @@ export async function getStaticPaths() {
 			params: { slug: folderName },
 			props: {
 				entry,
+				item: entry,
 				entries: folderEntries,
 				sortedEntries,
 				isNotebookIndex: true,
@@ -58,7 +72,7 @@ export async function getStaticPaths() {
 			const itemSlug = itemId.split("/").pop()?.replace(/\.md$/, "") || "";
 			paths.push({
 				params: { slug: `${folderName}/${itemSlug}` },
-				props: { entry, item, isNotebookIndex: false },
+				props: { entry, item, entries: [], sortedEntries: [], isNotebookIndex: false },
 			});
 		}
 	}
@@ -179,7 +193,7 @@ const sortedEntriesWithImages = isNotebookIndex
 							const contentBody = noteItem.body
 								? noteItem.body.split("\n").filter((line: string) => !line.trim().startsWith("---")).join("\n").trim()
 								: "";
-							const htmlPreview = contentBody ? marked.parse(contentBody.slice(0, 500), { mangle: false, headerIds: false }) : "";
+							const htmlPreview = contentBody ? (marked.parse(contentBody.slice(0, 500)) as string) : "";
 							const previewHtml = (htmlPreview || "")
 								// 移除脚本与样式
 								.replace(/<style[\s\S]*?<\/style>/gi, "")
@@ -252,7 +266,7 @@ const sortedEntriesWithImages = isNotebookIndex
 
 				<div class="diary-paper-content">
 					{notebookContent ? (
-						<Markdown><notebookContent.Content /></Markdown>
+						<Markdown class=""><notebookContent.Content /></Markdown>
 					) : (
 						<p>（无内容）</p>
 					)}
