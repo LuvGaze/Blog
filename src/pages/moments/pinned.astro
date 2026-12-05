@@ -3,6 +3,12 @@ import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import MomentCard from "@/components/moments/MomentCard.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { siteConfig } from "@/config";
+
+// 朋友圈关闭时不生成置顶页
+if (!siteConfig.pages.moments) {
+	return Astro.redirect("/404/");
+}
 
 const moments = await getCollection("moments");
 const pinnedMoments = moments
