@@ -16,6 +16,7 @@ import {
 	analyticsConfig,
 	backgroundWallpaper,
 	expressiveCodeConfig,
+	pagesConfig,
 	profileConfig,
 	siteConfig,
 	THEME_HUE,
@@ -101,15 +102,12 @@ const favicons: Favicon[] =
 	siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
 
 // 预加载目标页面（Swup 的 PreloadPlugin 会读取 rel=prefetch 并在后台预取+缓存，切换时秒开）
-// 优先预取会触发较重前端资源的页面
-const prefetchPages: { enabled: boolean; href: string }[] = [
-	{ enabled: siteConfig.pages.friends, href: "/friends/" },
-	{ enabled: siteConfig.pages.guestbook, href: "/guestbook/" },
-	{ enabled: siteConfig.pages.sponsor, href: "/sponsor/" },
-	{ enabled: siteConfig.pages.bangumi, href: "/bangumi/" },
-	{ enabled: siteConfig.pages.gallery, href: "/gallery/" },
-	{ enabled: siteConfig.pages.anime, href: "/anime/" },
-	{ enabled: true, href: "/" },
+// 需要预取的页面由 pagesConfig 的 prefetch 标记统一决定，关闭的页面自然不参与
+const prefetchPages: string[] = [
+	...Object.values(pagesConfig)
+		.filter((page) => page.enabled && page.prefetch)
+		.map((page) => page.path),
+	"/",
 ];
 
 // const siteLang = siteConfig.lang.replace('_', '-')
@@ -227,9 +225,7 @@ const siteLang = lang.replace("_", "-");
 
     <!-- 预取关键页面：Swup PreloadPlugin 会在后台预取并缓存，减少页面切换卡顿 -->
     {
-      prefetchPages
-        .filter((p) => p.enabled)
-        .map((p) => <link rel="prefetch" href={url(p.href)} />)
+      prefetchPages.map((href) => <link rel="prefetch" href={url(href)} />)
     }
 
     <!-- 为特定域名的图片添加 referrerpolicy 以解决 403 问题 -->
