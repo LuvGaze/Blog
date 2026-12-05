@@ -7,6 +7,71 @@ import {getThemeHue} from "../utils/color";
  */
 const SITE_LANG = "zh_CN";
 
+/**
+ * 页面 / 功能总开关（唯一配置入口）
+ *
+ * 每项的 enabled 同时决定：
+ * - 对应页面是否可访问（各页面守卫读取 siteConfig.pages，值由这里派生）
+ * - 导航菜单中关联该 pageKey 的节点是否显示
+ * - sitemap 是否收录该页面及其详情页
+ * - 关闭后是否从构建产物中清理对应静态资源
+ *
+ * 因此开启或关闭某个页面只需要改这里一处，不要再到导航菜单里重复设置显隐。
+ */
+export interface PageEntry {
+    /** 是否启用该页面 / 功能 */
+    enabled: boolean;
+    /** 列表页路由，用于 sitemap 排除与页面预取 */
+    path: string;
+    /** 该页面关闭时需要从 dist 中一并删除的 public 资源（相对 dist 根目录） */
+    assets?: string[];
+    /** 是否在页面 head 中预取该页面（适合会加载较重前端资源的页面） */
+    prefetch?: boolean;
+    /** 仅匹配该路由本身，不含其子路径（如文章列表关闭后文章详情仍需收录） */
+    exact?: boolean;
+}
+
+export type PageKey = keyof SiteConfig["pages"];
+
+export const pagesConfig: Record<PageKey, PageEntry> = {
+    // 友链页面
+    friends: {enabled: true, path: "/friends/", prefetch: true},
+    // 朋友圈页面
+    moments: {
+        enabled: false,
+        path: "/moments/",
+        assets: ["assets/images/moments-cover.jpg"],
+    },
+    // 推文页面
+    circle: {enabled: false, path: "/circle/"},
+    // 打赏页面
+    sponsor: {enabled: true, path: "/sponsor/", prefetch: true},
+    // 留言板页面
+    guestbook: {enabled: true, path: "/guestbook/", prefetch: true},
+    // 番组计划页面
+    bangumi: {enabled: false, path: "/bangumi/", prefetch: true},
+    // 相册页面
+    gallery: {enabled: true, path: "/gallery/", prefetch: true},
+    // 追番页面
+    anime: {enabled: true, path: "/anime/", prefetch: true},
+    // 书架页面
+    books: {enabled: true, path: "/books/"},
+    // 影视页面
+    movies: {enabled: true, path: "/movies/"},
+    // 游戏页面
+    games: {enabled: true, path: "/games/"},
+    // 更新日志页面
+    changelog: {enabled: true, path: "/changelog/"},
+    // 规划页面
+    routines: {enabled: false, path: "/plans/"},
+    // 足迹页面
+    places: {enabled: true, path: "/travel/"},
+    // 笔记本页面
+    notebooks: {enabled: true, path: "/notebooks/"},
+    // 文章列表页面（关闭后仅隐藏列表页，文章详情页仍可访问）
+    postList: {enabled: false, path: "/posts/", exact: true},
+};
+
 export const siteConfig: SiteConfig = {
     // 站点标题（显示在浏览器标签页和SEO中）
     title: "一只喵⁹",
@@ -80,25 +145,11 @@ export const siteConfig: SiteConfig = {
     timezone: "Asia/Shanghai",
 
     // 页面功能开关
-    // 将对应的项设为 true 显示该页面，设为 false 隐藏该页面
-    pages: {
-        friends: true,      // 友链页面
-        moments: false,      // 朋友圈页面
-        circle: false,       // 推文页面
-        sponsor: true,      // 打赏页面
-        guestbook: true,    // 留言板页面
-        bangumi: false,     // 番组计划页面
-        gallery: true,      // 相册页面
-        anime: true,       // 追番页面
-        books: true,        // 书架页面
-        movies: true,       // 影视页面
-        games: true,        // 游戏页面
-        changelog: true,    // 更新日志页面
-        routines: false,    // 规划页面
-        places: true,       // 足迹页面
-        notebooks: true,    // 笔记本页面
-        postList: false,    // 文章列表页面
-    },
+    // 统一在文件上方的 pagesConfig 中配置（含路由、预取与产物清理），
+    // 这里仅派生只读布尔值，供各页面守卫与组件读取；请勿直接修改本对象。
+    pages: Object.fromEntries(
+        Object.entries(pagesConfig).map(([key, page]) => [key, page.enabled]),
+    ) as SiteConfig["pages"],
 
     // 是否显示分类栏（正文上方的「归档 + 各分类」标签条）
     categoryBar: false,
