@@ -1,33 +1,35 @@
 # 配置文件说明
 
-本目录包含 Firefly 主题的所有配置文件，采用模块化设计，每个文件负责特定的功能模块。
+本目录包含 Firefly 主题的所有配置文件，采用模块化设计，每个文件负责一个功能域。
 
 ## 📁 配置文件结构
 
 ```
 src/config/
-├── index.ts                  # 配置索引文件
-├── siteConfig.ts             # 站点基础配置
-├── analyticsConfig.ts        # 统计分析配置
-├── announcementConfig.ts     # 公告配置
+├── index.ts                  # 配置索引，统一导出
+├── siteConfig.ts             # 站点基础配置 + 页面总开关 pagesConfig
+├── navMenuConfig.ts          # 导航菜单树 + 派生导航栏配置
 ├── backgroundWallpaper.ts    # 背景壁纸配置
+├── sidebarConfig.ts          # 侧边栏布局配置
+├── profileConfig.ts          # 用户资料配置
+├── fontConfig.ts             # 全局本地字体配置
+├── analyticsConfig.ts        # 统计分析配置
+├── announcementConfig.ts     # 公告与首访弹窗配置
 ├── commentConfig.ts          # 评论系统配置
 ├── coverImageConfig.ts       # 封面图配置
 ├── cursorConfig.ts           # 鼠标光标配置
 ├── effectsConfig.ts          # 动画特效配置
 ├── expressiveCodeConfig.ts   # 代码高亮配置
-├── fontConfig.ts             # 全局本地字体配置
-├── footerConfig.ts           # 页脚配置
-├── friendsConfig.ts          # 友链配置
-├── galleryConfig.ts          # 相册配置
-├── licenseConfig.ts          # 许可证配置
+├── footerConfig.ts           # 页脚与文章许可证配置
 ├── musicConfig.ts            # 音乐播放器配置
-├── navBarConfig.ts           # 导航栏配置
 ├── pioConfig.ts              # 看板娘配置
 ├── plantumlConfig.ts         # PlantUML 图表配置
-├── profileConfig.ts          # 用户资料配置
-├── sidebarConfig.ts          # 侧边栏布局配置
 ├── sponsorConfig.ts          # 打赏配置
+├── weatherConfig.ts          # 天气组件配置
+├── relationshipConfig.ts     # 恋爱计时器配置
+├── circleConfig.ts           # 推文页面配置
+├── accessConfig.ts           # 全站访问口令配置
+├── FooterConfig.html         # 页脚自定义 HTML（备案号等）
 └── README.md                 # 本文件
 ```
 
@@ -39,42 +41,22 @@ src/config/
 import { siteConfig, profileConfig } from "@/config";
 ```
 
-### 直接导入单个配置
+### 也支持直接导入单个配置
 
 ```typescript
 import { siteConfig } from "@/config/siteConfig";
-import { profileConfig } from "@/config/profileConfig";
 ```
 
-## 📋 配置文件列表
+## 📋 合并说明
 
-| 文件                        | 说明                                                    |
-|---------------------------|-------------------------------------------------------|
-| `siteConfig.ts`           | 站点基础配置（标题、描述、主题色、页面宽度、文章内容页配置等）                       |
-| `analyticsConfig.ts`      | 统计分析配置（Google Analytics、Microsoft Clarity、Umami、51la） |
-| `announcementConfig.ts`   | 公告配置（标题、内容、类型、链接等）                                    |
-| `backgroundWallpaper.ts`  | 背景壁纸配置（壁纸模式、图片、横幅文字、水波纹等）                             |
-| `commentConfig.ts`        | 评论系统配置（Twikoo、Waline、Artalk、Giscus、Disqus）            |
-| `coverImageConfig.ts`     | 封面图配置（文章封面图、随机封面图 API）                                |
-| `cursorConfig.ts`         | 鼠标光标配置（七种状态、尺寸缩放与热区坐标）                                |
-| `effectsConfig.ts`        | 动画特效配置（樱花数量、速度、尺寸等）                                   |
-| `expressiveCodeConfig.ts` | 代码高亮配置（亮色/暗色主题、折叠、语言徽章）                               |
-| `fontConfig.ts`           | 全局本地字体配置（留空使用系统默认字体）                            |
-| `footerConfig.ts`         | 页脚配置（自定义 HTML 注入，如备案号）                                |
-| `friendsConfig.ts`        | 友链配置（友链列表、页面设置）                                       |
-| `galleryConfig.ts`        | 相册配置（相册列表、瀑布流列宽）                                      |
-| `licenseConfig.ts`        | 许可证配置（CC 协议等）                                         |
-| `musicConfig.ts`          | 音乐播放器配置（Meting API / 本地音乐）                            |
-| `navBarConfig.ts`         | 导航栏配置（动态链接、LinkPresets 链接预设、搜索配置）                     |
-| `pioConfig.ts`            | 看板娘配置（Spine 模型、Live2D 模型）                             |
-| `plantumlConfig.ts`       | PlantUML 图表渲染配置                                       |
-| `profileConfig.ts`        | 用户资料配置（头像、姓名、社交链接）                                    |
-| `sidebarConfig.ts`        | 侧边栏布局配置（左侧/右侧/移动端组件列表）                                |
-| `sponsorConfig.ts`        | 打赏配置（打赏方式、打赏者列表）                                      |
+以下内容属于「同一功能或派生关系」，已合并到一个文件，不再单独拆文件：
+
+- `pagesConfig`（页面总开关）合并进 `siteConfig.ts`，`siteConfig.pages` 由其派生；
+- `navBarConfig` / `navBarSearchConfig` 合并进 `navMenuConfig.ts`，由菜单树自动生成；
+- `licenseConfig`（文章许可证）合并进 `footerConfig.ts`，与页脚版权信息同属页脚区域。
 
 ## 📝 说明
 
-- 所有配置文件均可通过 `index.ts` 统一导入
-- 每个配置文件对应 `types/` 目录下的独立类型定义文件
-- `siteConfig.ts` 只保留站点核心信息，不聚合其他模块配置
-- `navBarConfig.ts` 底部的 `LinkPresets` 可自由自定义导航栏链接的名称、图标和 URL
+- `siteConfig.ts` 中的 `pagesConfig` 是页面/功能开关的唯一入口，导航显隐、sitemap、预取和产物清理都随之联动；
+- 所有配置文件均可通过 `index.ts` 统一导入；
+- 每个配置文件对应 `src/types/` 目录下的类型定义。
