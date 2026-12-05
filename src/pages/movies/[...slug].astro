@@ -1,8 +1,11 @@
 ---
 import { getCollection } from "astro:content";
 import BangumiDetail from "@/components/pages/bangumi/BangumiDetail.astro";
+import { siteConfig } from "@/config";
 
 export async function getStaticPaths() {
+	// 影视页面关闭时不生成详情页
+	if (!siteConfig.pages.movies) return [];
 	const bangumiEntries = await getCollection("bangumi", ({ data }) => {
 		return data.category === "real";
 	});
