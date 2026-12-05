@@ -6,7 +6,7 @@ import { Icon } from "astro-icon/components";
 import DisplaySettings from "@/components/controls/DisplaySettingsIntegrated.svelte";
 import LightDarkSwitch from "@/components/controls/LightDarkSwitch.svelte";
 import MusicPlayer from "@/components/features/MusicPlayer.astro";
-import { backgroundWallpaper, navBarConfig, siteConfig } from "@/config";
+import { backgroundWallpaper, navBarConfig, pagesConfig, siteConfig, type PageKey } from "@/config";
 import { musicPlayerConfig } from "@/config/musicConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -35,20 +35,19 @@ const allowLayoutSwitch = siteConfig.postListLayout.allowSwitch;
 const hasDisplaySettings =
 	showThemeColor || isWallpaperSwitchable || allowLayoutSwitch;
 
-// 根据 siteConfig.pages 过滤导航栏链接
-const pages = siteConfig.pages;
-
-function isPageEnabled(link: NavBarLink): boolean {
+// 根据页面总开关（pagesConfig）过滤导航栏链接
+function isLinkEnabled(link: NavBarLink): boolean {
 	if (!link.pageKey) return true;
-	return pages[link.pageKey as keyof typeof pages] !== false;
+	const page = pagesConfig[link.pageKey as PageKey];
+	return page ? page.enabled : true;
 }
 
 function filterLinks(link: NavBarLink): NavBarLink | null {
 	if (!link.children) {
-		return isPageEnabled(link) ? link : null;
+		return isLinkEnabled(link) ? link : null;
 	}
 
-	const filteredChildren = link.children.filter(isPageEnabled);
+	const filteredChildren = link.children.filter(isLinkEnabled);
 
 	if (filteredChildren.length === 0) return null;
 	if (filteredChildren.length === 1) return filteredChildren[0];
