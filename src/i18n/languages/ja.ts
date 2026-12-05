@@ -213,6 +213,9 @@ export const ja: Translation = {
     [Key.notFoundDescription]:
         "申し訳ありませんが、アクセスしたページは存在しないか、移動されています。",
     [Key.backToHome]: "ホームに戻る",
+    [Key.back]: "戻る",
+    [Key.bangumiComment]: "コメント",
+    [Key.bangumiViewOriginal]: "元のページを見る",
 
     // RSSページ
     [Key.rss]: "RSSフィード",
