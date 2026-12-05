@@ -213,6 +213,9 @@ export const en: Translation = {
     [Key.notFoundDescription]:
         "Sorry, the page you visited does not exist or has been moved.",
     [Key.backToHome]: "Back to Home",
+    [Key.back]: "Back",
+    [Key.bangumiComment]: "Comment",
+    [Key.bangumiViewOriginal]: "View Original",
 
     // RSS Page
     [Key.rss]: "RSS Feed",
