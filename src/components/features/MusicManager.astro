@@ -4,6 +4,7 @@ import { musicPlayerConfig } from "@/config/musicConfig";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { url } from "@/utils/url-utils";
+import musicWidgetScript from "@/components/features/music-widget.js?raw";
 
 const config = musicPlayerConfig;
 
@@ -87,6 +88,9 @@ const managerConfigStr = JSON.stringify({
 	},
 });
 ---
+
+<!-- 播放器实例初始化逻辑：整页只输出一份，供各 MusicPlayer 实例调用 -->
+<Fragment set:html={`<script data-swup-ignore-script>${musicWidgetScript}</script>`} />
 
 <script is:inline data-swup-ignore-script define:vars={{ managerConfigStr, bangumiPlaylistJson: JSON.stringify(bangumiPlaylist), metingApiBase }}>
 (function () {
