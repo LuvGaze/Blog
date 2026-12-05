@@ -210,6 +210,9 @@ export const zh_TW: Translation = {
     [Key.notFoundTitle]: "頁面未找到",
     [Key.notFoundDescription]: "抱歉，您訪問的頁面不存在或已被移動。",
     [Key.backToHome]: "返回首頁",
+    [Key.back]: "返回",
+    [Key.bangumiComment]: "短評",
+    [Key.bangumiViewOriginal]: "查看原條目",
 
     // RSS頁面
     [Key.rss]: "RSS 訂閱",
