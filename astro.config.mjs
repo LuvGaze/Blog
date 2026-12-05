@@ -24,7 +24,7 @@ import remarkAdmonitionToBlockquoteCallout from "remark-admonition-to-blockquote
 import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
-import {expressiveCodeConfig, plantumlConfig, siteConfig} from "./src/config";
+import {expressiveCodeConfig, pagesConfig, plantumlConfig, siteConfig} from "./src/config";
 import I18nKey from "./src/i18n/i18nKey";
 import {i18n} from "./src/i18n/translation";
 import {GithubCardComponent} from "./src/plugins/rehype-component-github-card.mjs";
@@ -40,6 +40,11 @@ import {remarkMermaid} from "./src/plugins/remark-mermaid.js";
 import {remarkPlantuml} from "./src/plugins/remark-plantuml.js";
 import {remarkReadingTime} from "./src/plugins/remark-reading-time.mjs";
 import {generatePostMetaPlugin} from "./src/plugins/generate-post-meta.mjs";
+import {pruneDisabledOutput} from "./src/plugins/astro-prune-disabled-output.mjs";
+import {minifyInlineAssets} from "./src/plugins/astro-minify-inline-scripts.mjs";
+import {pruneUnreferencedAssets} from "./src/plugins/astro-prune-unreferenced-assets.mjs";
+import {externalizeIcons} from "./src/plugins/astro-externalize-icons.mjs";
+import {live2dWidgetConfig, spineModelConfig} from "./src/config/pioConfig";
 
 if (process.env.NODE_ENV === "development") {
     setMaxListeners(20);
@@ -50,6 +55,19 @@ const adapter = process.env.CF_WORKERS
         prerenderEnvironment: "node",
     })
     : undefined;
+
+// 已关闭功能对应、但会被 public 原样复制进 dist 的资源
+// 页面相关资源统一由 pagesConfig 声明，关闭时自动清理，无需在此重复维护
+const pruneEntries = [];
+if (!spineModelConfig.enable && !live2dWidgetConfig.enable) {
+    pruneEntries.push({path: "pio", reason: "Spine / Live2D 看板娘均已关闭"});
+}
+for (const [key, page] of Object.entries(pagesConfig)) {
+    if (page.enabled) continue;
+    for (const asset of page.assets ?? []) {
+        pruneEntries.push({path: asset, reason: `页面 ${key} 已关闭`});
+    }
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -175,33 +193,24 @@ export default defineConfig({
         svelte(),
         sitemap({
             filter: (page) => {
-                // 根据页面开关配置过滤sitemap
-                const url = new URL(page);
-                const pathname = url.pathname;
+                // 根据页面总开关过滤 sitemap；统一去掉末尾斜杠，避免带/不带斜杠匹配不到
+                const pathname = new URL(page).pathname.replace(/\/+$/, "") || "/";
 
-                if (pathname === "/friends/" && !siteConfig.pages.friends) {
-                    return false;
-                }
-                if (pathname === "/sponsor/" && !siteConfig.pages.sponsor) {
-                    return false;
-                }
-                if (pathname === "/guestbook/" && !siteConfig.pages.guestbook) {
-                    return false;
-                }
-                if (pathname === "/bangumi/" && !siteConfig.pages.bangumi) {
-                    return false;
-                }
-                if (pathname === "/gallery/" && !siteConfig.pages.gallery) {
-                    return false;
-                }
-                if (pathname === "/anime/" && !siteConfig.pages.anime) {
-                    return false;
-                }
-
-                return true;
+                // 已关闭的页面：列表页与详情页一起排除；exact 的页面（如文章列表）只排除自身
+                return !Object.values(pagesConfig).some(({enabled, path, exact}) => {
+                    if (enabled) return false;
+                    const prefix = path.replace(/\/+$/, "");
+                    return exact
+                        ? pathname === prefix
+                        : pathname === prefix || pathname.startsWith(`${prefix}/`);
+                });
             },
         }),
         mdx(),
+        pruneDisabledOutput(pruneEntries),
+        minifyInlineAssets(),
+        externalizeIcons(),
+        pruneUnreferencedAssets(),
     ],
     markdown: {
         processor: unified({
