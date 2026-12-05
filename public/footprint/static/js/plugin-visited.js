@@ -31,40 +31,45 @@
             return safeStyle;
         }
 
-        _collectUrls() {
-            const set = [];
-            (this.config.geojsonUrls || []).forEach(u => {
-                if (set.indexOf(u) === -1) set.push(u);
+        // 按需加载一组 GeoJSON；已加载（含加载失败）的 URL 不再重复请求
+        async _fetchUrls(urls) {
+            const missing = (urls || []).filter(
+                url => !Object.prototype.hasOwnProperty.call(this._featuresByUrl, url)
+            );
+            if (missing.length === 0) return false;
+
+            const results = await Promise.all(missing.map(url =>
+                fetch(url).then(res => res.json()).catch(e => {
+                    console.warn(`加载区域数据失败: ${url}`, e);
+                    return null;
+                })
+            ));
+            missing.forEach((url, i) => {
+                const g = results[i];
+                this._featuresByUrl[url] = g
+                    ? (g.features || (g.type === 'Feature' ? [g] : []))
+                    : [];
             });
-            (this.config.coarseUrls || []).forEach(u => {
-                if (set.indexOf(u) === -1) set.push(u);
-            });
-            (this.config.detailUrls || []).forEach(u => {
-                if (set.indexOf(u) === -1) set.push(u);
-            });
-            return set;
+            return true;
         }
 
         async init() {
             try {
-                const fetchPromises = this._collectUrls().map(url =>
-                    fetch(url).then(res => res.json()).catch(e => {
-                        console.warn(`加载区域数据失败: ${url}`, e);
-                        return null;
-                    })
-                );
-                const results = await Promise.all(fetchPromises);
-                const urls = this._collectUrls();
-                urls.forEach((url, i) => {
-                    const g = results[i];
-                    if (g) {
-                        this._featuresByUrl[url] = g.features || (g.type === 'Feature' ? [g] : []);
-                    }
-                });
+                // 首屏只加载当前层级所需数据：概览（省界+国界）通常很小，
+                // 市界数据（cities.geojson 约 3.7MB）等放大到明细层级后再按需加载
+                const initialUrls = this._resolveDetail()
+                    ? (this.config.detailUrls || [])
+                    : (this.config.coarseUrls || []);
+                await this._fetchUrls(initialUrls);
                 // 数据加载完成前 zoomend 可能已把 _detail 置位，这里强制重绘一次
                 this.rebuild(true);
-                // 缩放级别变化时，在省界/市界之间动态切换，避免线条过多
-                this.map.on('zoomend', () => this.rebuild());
+                // 缩放级别变化时，在省界/市界之间动态切换，并按需补载缺失数据
+                this.map.on('zoomend', () => {
+                    const urls = this._resolveDetail()
+                        ? (this.config.detailUrls || [])
+                        : (this.config.coarseUrls || []);
+                    this._fetchUrls(urls).then(loaded => this.rebuild(loaded ? true : undefined));
+                });
             } catch (e) {
                 console.error('插件数据解析异常:', e);
             }
