@@ -153,6 +153,8 @@ enum I18nKey {
     bangumiLastUpdated = "bangumiLastUpdated",
     bangumiUpdatedAt = "bangumiUpdatedAt",
     bangumiDataStatic = "bangumiDataStatic",
+    bangumiComment = "bangumiComment",
+    bangumiViewOriginal = "bangumiViewOriginal",
 
     // 追番
     anime = "anime",
@@ -207,6 +209,7 @@ enum I18nKey {
     notFoundTitle = "notFoundTitle",
     notFoundDescription = "notFoundDescription",
     backToHome = "backToHome",
+    back = "back",
 
     // RSS页面
     rss = "rss",
