@@ -1,8 +1,11 @@
 ---
 import { getCollection } from "astro:content";
 import BangumiDetail from "@/components/pages/bangumi/BangumiDetail.astro";
+import { siteConfig } from "@/config";
 
 export async function getStaticPaths() {
+	// 番组计划关闭时不生成详情页，避免与 /movies、/games、/books 重复产出同一批页面
+	if (!siteConfig.pages.bangumi) return [];
 	const allEntries = await getCollection("bangumi");
 	return allEntries.map((entry) => ({
 		params: { slug: entry.id.replace(/\\/g, "/").replace(/\.md$/, "") },
