@@ -208,6 +208,9 @@ export const zh_CN: Translation = {
     [Key.notFoundTitle]: "页面未找到",
     [Key.notFoundDescription]: "抱歉，您访问的页面不存在或已被移动。",
     [Key.backToHome]: "返回首页",
+    [Key.back]: "返回",
+    [Key.bangumiComment]: "短评",
+    [Key.bangumiViewOriginal]: "查看原条目",
 
     // RSS页面
     [Key.rss]: "RSS 订阅",
