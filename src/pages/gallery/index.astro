@@ -32,11 +32,11 @@ const albums = (await allAlbums)
 		const albumId = album.id;
 		const imagesFromMd = album.data.images || [];
 		const photos = imagesFromMd.length > 0 ? imagesFromMd : scanAlbumPhotos(albumId);
-		const cover = getAlbumCover({ ...album.data, id: albumId }, photos);
 		const dateStr =
 			album.data.date instanceof Date
 				? album.data.date.toISOString().slice(0, 10)
 				: album.data.date || "";
+		const cover = getAlbumCover({ ...album.data, id: albumId, date: dateStr }, photos);
 		return { ...album.data, id: albumId, cover, photoCount: photos.length, date: dateStr };
 	});
 
