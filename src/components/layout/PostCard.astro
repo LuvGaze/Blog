@@ -78,6 +78,16 @@ const descriptionText = password
   ]}
   style={style}
 >
+  <!-- pinned badge -->
+  {
+    pinned && (
+      <div class="post-pinned-badge">
+        <Icon is:inline name="material-symbols:push-pin" class="text-[0.95rem]" />
+        <span>{i18n(I18nKey.pinned)}</span>
+      </div>
+    )
+  }
+
   <!-- pinned icon -->
   <div
     class:list={[
@@ -116,7 +126,6 @@ const descriptionText = password
       tags={tags}
       showTags={false}
       category={category || undefined}
-      pinned={pinned}
       password={password}
       className="mb-4 post-meta"
     />
@@ -370,5 +379,136 @@ const descriptionText = password
 
   :global(.grid-mode) .post-card-enter-btn {
     display: flex !important;
+  }
+
+  /* === 置顶文章强调 === */
+  .post-pinned-badge {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.32rem 0.62rem;
+    border-radius: 999px;
+    background: linear-gradient(
+      110deg,
+      var(--primary) 0%,
+      color-mix(in srgb, var(--primary) 55%, #fff) 45%,
+      var(--primary) 75%
+    );
+    background-size: 220% 100%;
+    color: #1f1a24;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+
+  .post-pinned-badge :global(svg) {
+    animation: pin-icon-wiggle 2.8s ease-in-out infinite;
+  }
+
+  .card-base.post-card-wrapper.pinned {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--primary) 55%, transparent),
+      0 14px 34px -20px color-mix(in srgb, var(--primary) 55%, transparent);
+  }
+
+  /* 旋转的渐变描边 */
+  .card-base.post-card-wrapper.pinned::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+      from var(--pin-angle),
+      color-mix(in srgb, var(--primary) 85%, #fff),
+      var(--primary),
+      #fff,
+      var(--primary),
+      color-mix(in srgb, var(--primary) 85%, #fff)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* 鼠标扫过时的光泽 */
+  .post-card-wrapper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(255, 255, 255, 0.2) 50%,
+      transparent 65%
+    );
+    transform: translateX(-130%);
+    transition: transform 0.85s ease;
+    pointer-events: none;
+  }
+
+  @property --pin-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+
+  @keyframes pin-border-spin {
+    to {
+      --pin-angle: 360deg;
+    }
+  }
+
+  @keyframes pin-badge-shine {
+    to {
+      background-position: -220% 0;
+    }
+  }
+
+  @keyframes pin-icon-wiggle {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(-12deg);
+    }
+  }
+
+  @media (hover: hover) {
+    .card-base.post-card-wrapper.pinned:hover {
+      box-shadow:
+        inset 0 0 0 1.5px var(--primary),
+        0 22px 46px -20px color-mix(in srgb, var(--primary) 70%, transparent);
+    }
+
+    .post-card-wrapper:hover::after {
+      transform: translateX(130%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card-base.post-card-wrapper.pinned::before {
+      animation: pin-border-spin 6s linear infinite;
+    }
+
+    .post-pinned-badge {
+      animation: pin-badge-shine 3.4s linear infinite;
+    }
   }
 </style>
