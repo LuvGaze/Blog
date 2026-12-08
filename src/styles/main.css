@@ -238,6 +238,15 @@ html {
         @apply transition-all duration-300 border border-(--line-divider) shadow-xs;
     }
 
+    /* 卡片悬停时轻微抬起并加强阴影，让模块更醒目 */
+    @media (hover: hover) {
+        .enable-card-border .card-base:hover {
+            translate: 0 -4px;
+            border-color: color-mix(in srgb, var(--primary) 55%, var(--line-divider));
+            box-shadow: 0 22px 46px -24px rgba(0, 0, 0, 0.55);
+        }
+    }
+
     .enable-card-border .card-base-transparent {
         @apply transition-all duration-300 border border-(--line-divider) shadow-xs;
     }
