@@ -25,24 +25,44 @@ const bioSize = pStyle.bioSize ?? "0.875rem";
 // 背景图
 const hasBg = !!pStyle.backgroundImage;
 const bgOpacity = pStyle.backgroundOpacity ?? 1;
+const bgMode = pStyle.backgroundMode ?? "banner";
+const isCover = hasBg && bgMode === "cover";
+const bgHeight = pStyle.backgroundHeight ?? "7rem";
 ---
-<div class:list={["card-base", "p-3", "relative", "overflow-hidden", className]} style={style}>
-  <!-- 顶部背景图（可选），参照参考模板 profile 卡片的背景条 -->
+<div class:list={["card-base", "profile-card", "p-3", "relative", "overflow-hidden", className]} style={style}>
+  <!-- 背景图：banner 顶部横幅 / cover 整卡铺满 -->
   {hasBg && (
-    <>
-      <div class="profile-bg absolute inset-x-0 top-0" style={`opacity: ${bgOpacity};`}>
-        <ImageWrapper
-          src={pStyle.backgroundImage || ""}
-          alt=""
-          class="w-full h-full object-cover"
-          loading="eager"
-          fetchpriority="high"
-          widths={[400]}
-          sizes="400px"
-        />
-      </div>
-      <div class="profile-bg-fade absolute inset-x-0 bottom-0"></div>
-    </>
+    isCover ? (
+      <>
+        <div class="profile-bg-cover absolute inset-0" style={`opacity: ${bgOpacity};`}>
+          <ImageWrapper
+            src={pStyle.backgroundImage || ""}
+            alt=""
+            class="w-full h-full object-cover"
+            loading="eager"
+            fetchpriority="high"
+            widths={[600]}
+            sizes="(max-width: 768px) 100vw, 320px"
+          />
+        </div>
+        <div class="profile-bg-scrim absolute inset-0"></div>
+      </>
+    ) : (
+      <>
+        <div class="profile-bg absolute inset-x-0 top-0" style={`height: ${bgHeight}; opacity: ${bgOpacity};`}>
+          <ImageWrapper
+            src={pStyle.backgroundImage || ""}
+            alt=""
+            class="w-full h-full object-cover"
+            loading="eager"
+            fetchpriority="high"
+            widths={[400]}
+            sizes="400px"
+          />
+        </div>
+        <div class="profile-bg-fade absolute inset-x-0 bottom-0"></div>
+      </>
+    )
   )}
 
   <!-- 头像（居中，可跨背景和内容区） -->
@@ -50,8 +70,8 @@ const bgOpacity = pStyle.backgroundOpacity ?? 1;
     <a
       aria-label="Go to About Page"
       href={url("/about/")}
-      class="group block relative m-auto mt-1 mb-3 overflow-hidden active:scale-95"
-      style={`width: ${avatarWidth}; height: ${avatarHeight}; border-radius: ${avatarRadius}; box-shadow: 0 2px 12px rgba(0,0,0,0.2);`}
+      class="profile-avatar group block relative m-auto mt-1 mb-3 overflow-hidden active:scale-95"
+      style={`width: ${avatarWidth}; height: ${avatarHeight}; border-radius: ${avatarRadius};`}
     >
       <div
         class="absolute inset-0 z-50 flex items-center justify-center transition pointer-events-none group-hover:bg-black/30 group-hover:opacity-100 opacity-0"
@@ -73,15 +93,18 @@ const bgOpacity = pStyle.backgroundOpacity ?? 1;
     </a>
   </div>
 
-  <div class="px-2 text-center">
+  <div class:list={["px-2 text-center relative z-2", isCover && "profile-content-cover"]}>
     <div
-      class="font-bold mb-1 dark:text-neutral-50 transition"
+      class:list={["font-bold mb-1 transition", isCover ? "text-white" : "dark:text-neutral-50"]}
       style={`font-size: ${nameSize};`}
     >
       {profileConfig.name}
     </div>
     <div class="h-1 w-5 bg-(--primary) mx-auto rounded-full mb-2 transition"></div>
-    <div class="text-neutral-400 mb-2.5 transition" style={`font-size: ${bioSize};`}>
+    <div
+      class:list={["mb-2.5 transition", isCover ? "text-white/85" : "text-neutral-400"]}
+      style={`font-size: ${bioSize};`}
+    >
       {profileConfig.bio}
     </div>
 
@@ -155,10 +178,136 @@ const bgOpacity = pStyle.backgroundOpacity ?? 1;
     height: 7rem;
     z-index: 0;
   }
-  .profile-bg :global(img) {
+  .profile-bg-cover {
+    height: 100%;
+    z-index: 0;
+  }
+  .profile-bg :global(picture),
+  .profile-bg-cover :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .profile-bg :global(img),
+  .profile-bg-cover :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.9s ease;
+  }
+  .profile-bg-cover :global(img) {
+    object-position: center;
+    filter: saturate(1.1);
+  }
+  /* cover 模式下文字压在背景图上，加阴影保证可读 */
+  .profile-content-cover .font-bold,
+  .profile-content-cover .mb-2\.5 {
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  }
+  .profile-bg-scrim {
+    z-index: 1;
+    overflow: hidden;
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.02) 0%,
+      rgba(0, 0, 0, 0.12) 40%,
+      rgba(0, 0, 0, 0.42) 74%,
+      rgba(0, 0, 0, 0.6) 100%
+    );
+  }
+  .profile-bg-scrim::after {
+    content: "";
+    position: absolute;
+    inset: -40%;
+    background: radial-gradient(
+      circle at 30% 30%,
+      color-mix(in srgb, var(--primary) 28%, transparent) 0%,
+      transparent 55%
+    );
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .profile-avatar {
+    box-shadow:
+      0 2px 12px rgba(0, 0, 0, 0.2),
+      0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent),
+      0 0 22px color-mix(in srgb, var(--primary) 28%, transparent);
+    transition:
+      box-shadow 0.3s ease,
+      transform 0.3s ease;
+  }
+
+  /* 炫彩旋转描边 */
+  @property --profile-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+  .profile-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(
+      from var(--profile-angle),
+      #ff5f6d,
+      #ffc371,
+      #47e5bc,
+      #4facfe,
+      #b16cea,
+      #ff5f6d
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    filter: saturate(1.25) drop-shadow(0 0 6px rgba(177, 108, 234, 0.55));
+    pointer-events: none;
+  }
+  @keyframes profile-border-spin {
+    to {
+      --profile-angle: 360deg;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .profile-card::before {
+      animation: profile-border-spin 5s linear infinite;
+    }
+  }
+  @media (hover: hover) {
+    .profile-card:hover .profile-bg :global(img),
+    .profile-card:hover .profile-bg-cover :global(img) {
+      transform: scale(1.06);
+    }
+    .profile-avatar:hover {
+      transform: scale(1.04);
+      box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.25),
+        0 0 0 2px color-mix(in srgb, var(--primary) 80%, transparent),
+        0 0 30px color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+  }
+  @keyframes profile-aurora {
+    0%,
+    100% {
+      transform: translate3d(-8%, -6%, 0) scale(1);
+      opacity: 0.55;
+    }
+    50% {
+      transform: translate3d(8%, 6%, 0) scale(1.15);
+      opacity: 0.9;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .profile-bg-scrim::after {
+      animation: profile-aurora 10s ease-in-out infinite;
+    }
   }
   .profile-bg-fade {
     height: 3rem;
