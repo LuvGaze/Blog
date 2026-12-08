@@ -291,14 +291,23 @@ function loadButtonScript() {
 			bgPlayerBtn!.setAttribute("title", label);
 			bgPlayerBtn!.setAttribute("aria-label", label);
 		});
+		// 背景视频按钮只在首页显示，其他页面隐藏
+		function isHomePath() {
+			return window.location.pathname.replace(/\/+$/, "") === "";
+		}
+		function syncBgPlayerVisibility() {
+			bgPlayerBtn!.style.display = isHomePath() ? "" : "none";
+		}
+		syncBgPlayerVisibility();
 		// 切换壁纸模式时隐藏/显示播放按钮
 		window.addEventListener("wallpaperModeChange", function (e) {
 			var ce = e as CustomEvent;
 			var mode = ce.detail && ce.detail.mode;
-			bgPlayerBtn!.style.display = mode === "none" ? "none" : "";
+			bgPlayerBtn!.style.display = (!isHomePath() || mode === "none") ? "none" : "";
 		});
 		// Swup 导航时同步播放按钮状态（BackgroundPlayer 可能被重建，也可能持久存在）
 		function syncBgPlayerBtn() {
+			syncBgPlayerVisibility();
 			var playing = document.documentElement.hasAttribute("data-bg-video-playing");
 			var i18nPlay = bgPlayerBtn!.getAttribute("data-i18n-play") ?? "";
 			var i18nPause = bgPlayerBtn!.getAttribute("data-i18n-pause") ?? "";
