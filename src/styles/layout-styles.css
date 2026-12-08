@@ -803,6 +803,12 @@ html[data-wallpaper-mode="fullscreen"] body:not(.sticky-navbar) #top-row {
     z-index: 15 !important;
 }
 
+/* 壁纸底部渐变过渡：必须叠在壁纸图片与背景视频（z-15）之上才可见，否则形成硬边 */
+#wallpaper-wrapper .wallpaper-gradient {
+    z-index: 16 !important;
+    pointer-events: none;
+}
+
 /* Fullscreen 模式下滚动向下指示器 */
 #wallpaper-wrapper .scroll-down-indicator {
     display: none;
