@@ -9,9 +9,9 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
     switchable: false,
     // 非首页（文章/列表等）的壁纸模式："banner" 横幅壁纸 | "fullscreen" 全屏壁纸 | "overlay" 全屏透明 | "none" 纯色背景无壁纸
     // 不填则与首页的 mode 保持一致
-    subpageMode: "overlay",
-    // 是否启用背景视频播放，配置后将在导航栏显示视频播放按钮
-    playerEnable: false,
+    subpageMode: "none",
+    // 是否启用背景视频播放（仅首页顶部大屏），配置后打开首页自动静音播放，导航栏提供播放/暂停按钮
+    playerEnable: true,
     /**
      * 背景图片配置
      * 图片路径支持三种格式：
@@ -46,7 +46,8 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
         // 桌面背景图片（支持单张或多张随机）
         // desktop: "assets/images/DesktopWallpaper/d1.avif",
         desktop: [
-            "assets/images/DesktopWallpaper/d0.avif",
+            // "https://t.alcy.cc/pc",
+            // "assets/images/DesktopWallpaper/d0.avif",
             // "assets/images/DesktopWallpaper/d1.avif",
             // "assets/images/DesktopWallpaper/d2.avif",
             // "assets/images/DesktopWallpaper/d3.avif",
@@ -54,7 +55,12 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
             // "assets/images/DesktopWallpaper/d5.avif",
             // "assets/images/DesktopWallpaper/d6.avif",
             // "assets/images/DesktopWallpaper/d7.avif",
-            // "https://t.alcy.cc/pc",
+            // "assets/images/DesktopWallpaper/d8.webp",
+            // "assets/images/DesktopWallpaper/d9.webp",
+            // "assets/images/DesktopWallpaper/d10.webp",
+            // "assets/images/DesktopWallpaper/d11.webp",
+            "assets/images/DesktopWallpaper/d12.webp",
+            // "assets/images/DesktopWallpaper/d13.webp",
         ],
         // 移动背景图片（支持单张或多张随机）
         // mobile: "assets/images/MobileWallpaper/m1.avif",
@@ -68,11 +74,11 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
             "https://t.alcy.cc/mp",
         ],
         // 背景视频播放地址
-        // 支持单个视频路径（字符串）或多个视频循环（数组）
+        // 支持单个视频路径（字符串）或多个视频循环（数组）；单个视频会自动循环播放
         // 支持远程视频URL，本地视频请放在 public/assets/videos/ 目录下
         // playerUrl: "/assets/videos/firefly.mp4",
         playerUrl: [
-            "https://www.image2url.com/r2/default/videos/1781765166391-f2ba6648-1597-40e0-9f0a-6768ae39e574.mp4",
+            "/assets/videos/原神1.mp4",
         ],
     },
     // 横幅壁纸和全屏壁纸共享配置
@@ -236,15 +242,15 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
                 // 移动端是否启用渐变过渡
                 mobile: true,
             },
-            // 渐变高度
-            height: "10%",
+            // 渐变高度（相对壁纸高度的百分比，越大过渡越缓）
+            height: "15%",
             // 是否允许用户通过控制面板切换渐变过渡
             switchable: true,
         },
         // 壁纸轮播配置，横幅壁纸和全屏壁纸共享，仅在配置多张图片时生效
         carousel: {
             // 是否启用壁纸轮播；关闭时保持每次刷新随机显示一张
-            enable: true,
+            enable: false,
             // 轮播切换间隔（毫秒）
             interval: 10000,
             // 过渡效果: 'fade' 渐变 | 'zoom' 缩放 | 'slide' 滑动 | 'kenburns' 旋转木马
