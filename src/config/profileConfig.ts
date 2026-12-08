@@ -39,4 +39,16 @@ export const profileConfig: ProfileConfig = {
             showName: false
         }
     ],
+
+    // 个人信息卡片外观（背景图可选）
+    style: {
+        // 背景图片路径：以 / 开头 = public 目录；无前导斜杠 = src/assets 目录
+        backgroundImage: "assets/images/DesktopWallpaper/d8.webp",
+        // 背景展示方式："banner" 顶部横幅，"cover" 整张卡片铺满
+        backgroundMode: "cover",
+        // 顶部横幅高度（仅 banner 模式生效）
+        backgroundHeight: "7rem",
+        // 背景透明度（0-1）
+        backgroundOpacity: 0.8,
+    },
 };

@@ -96,6 +96,7 @@ export default defineConfig({
             containers: [
                 "#banner-overlay-container",
                 "#banner-dim-container",
+                "#bg-player-root",
                 "#swup-container",
                 "#left-sidebar-dynamic",
                 "#right-sidebar-dynamic",
