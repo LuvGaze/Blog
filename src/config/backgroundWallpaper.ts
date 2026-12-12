@@ -9,7 +9,7 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
     switchable: false,
     // 非首页（文章/列表等）的壁纸模式："banner" 横幅壁纸 | "fullscreen" 全屏壁纸 | "overlay" 全屏透明 | "none" 纯色背景无壁纸
     // 不填则与首页的 mode 保持一致
-    subpageMode: "none",
+    subpageMode: "overlay",
     // 是否启用背景视频播放（仅首页顶部大屏），配置后打开首页自动静音播放，导航栏提供播放/暂停按钮
     playerEnable: true,
     /**
