@@ -37,5 +37,5 @@ pnpm-debug.log*
 *.iml
 .DS_Store
 /.github/一键提交git.txt
-/.github/一键提交git.py
+/.github/一键提交git.ps1
 /admin/
